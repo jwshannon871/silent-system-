@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tools | Silent Stream</title>
+  <style>
+    body{font-family: Arial, sans-serif;margin:0;padding:0;background:#111;color:#eee}
+    header{background:#000;padding:20px;text-align:center;border-bottom:2px solid #333}
+    header h1{margin:0;font-size:1.8em;letter-spacing:1px}
+    nav{margin-top:10px}
+    nav a{margin:0 15px;text-decoration:none;color:#0ff;font-weight:bold}
+    nav a:hover{color:#fff}
+    section{padding:30px 20px;max-width:640px;margin:0 auto}
+    .card{background:#1a1a1a;margin:20px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px #000}
+    label{display:block;margin:10px 0 4px;font-size:.9em;color:#bbb}
+    input,select{width:100%;padding:9px;border-radius:6px;border:1px solid #333;background:#222;color:#eee;box-sizing:border-box}
+    button{margin-top:14px;padding:10px 18px;border:0;border-radius:6px;background:#0aa;color:#fff;font-weight:bold;cursor:pointer}
+    button:hover{background:#0cc}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    td,th{padding:7px 6px;border-bottom:1px solid #333;text-align:left;font-size:.95em}
+    td.amt,th.amt{text-align:right}
+    .del{background:#a33;padding:4px 10px;margin:0;font-size:.85em}
+    .totals{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+    .totals div{flex:1;min-width:140px;background:#222;border-radius:8px;padding:12px;text-align:center}
+    .totals b{display:block;font-size:1.25em;margin-top:4px}
+    .pos{color:#6f6}.neg{color:#f66}
+    footer{background:#000;padding:15px;text-align:center;font-size:.9em;border-top:2px solid #333}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Free Tools</h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/blog">Blog</a>
+      <a href="/resources">Resources</a>
+      <a href="/feed">Live Feed</a>
+    </nav>
+  </header>
+  <section>
+    <div class="card">
+      <h2>Budget Tracker</h2>
+      <p>Add income and expenses. Your entries are saved in this browser only — nothing is uploaded.</p>
+      <label for="desc">Description</label>
+      <input id="desc" type="text" placeholder="Paycheck, rent, groceries…" />
+      <label for="amt">Amount ($)</label>
+      <input id="amt" type="number" step="0.01" min="0" placeholder="0.00" />
+      <label for="kind">Type</label>
+      <select id="kind">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <button id="add">Add entry</button>
+      <table id="tbl" hidden>
+        <thead><tr><th>Description</th><th>Type</th><th class="amt">Amount</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="totals">
+        <div>Income<b id="tin" class="pos">$0.00</b></div>
+        <div>Expenses<b id="tout" class="neg">$0.00</b></div>
+        <div>Balance<b id="tbal">$0.00</b></div>
+      </div>
+    </div>
+  </section>
+  <footer>© 2025 Silent Stream | Optimized Automation Hub</footer>
+  <script>
+    var KEY = "ss-budget-entries";
+    var entries = [];
+    try { entries = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { entries = []; }
+    var rows = document.getElementById("rows"), tbl = document.getElementById("tbl");
+    function money(n){ return "$" + n.toFixed(2); }
+    function render(){
+      rows.innerHTML = "";
+      var tin = 0, tout = 0;
+      entries.forEach(function(e, i){
+        if (e.kind === "income") tin += e.amt; else tout += e.amt;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td><td class='amt'></td><td></td>";
+        tr.children[0].textContent = e.desc;
+        tr.children[1].textContent = e.kind === "income" ? "Income" : "Expense";
+        tr.children[2].textContent = (e.kind === "income" ? "+" : "−") + money(e.amt);
+        var b = document.createElement("button");
+        b.className = "del"; b.textContent = "Delete";
+        b.onclick = function(){ entries.splice(i, 1); save(); };
+        tr.children[3].appendChild(b);
+        rows.appendChild(tr);
+      });
+      tbl.hidden = entries.length === 0;
+      document.getElementById("tin").textContent = money(tin);
+      document.getElementById("tout").textContent = money(tout);
+      var bal = tin - tout, el = document.getElementById("tbal");
+      el.textContent = money(bal);
+      el.className = bal >= 0 ? "pos" : "neg";
+    }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(entries)); render(); }
+    document.getElementById("add").onclick = function(){
+      var d = document.getElementById("desc").value.trim();
+      var a = parseFloat(document.getElementById("amt").value);
+      var k = document.getElementById("kind").value;
+      if (!d || !(a > 0)) { alert("Enter a description and an amount above zero."); return; }
+      entries.push({desc: d, amt: a, kind: k});
+      document.getElementById("desc").value = "";
+      document.getElementById("amt").value = "";
+      save();
+    };
+    render();
+  </script>
+</body>
+</html>
