@@ -3,50 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Silent Stream | Automated Toolkit</title>
+  <title>Riverbend Auto & Diesel | Laughlin · Bullhead City · Cal-Nev-Ari</title>
   <style>
-    body{font-family: Arial, sans-serif;margin:0;padding:0;background:#111;color:#eee}
-    header{background:#000;padding:20px;text-align:center;border-bottom:2px solid #333}
-    header h1{margin:0;font-size:2em;letter-spacing:1px}
-    nav{margin-top:10px}
-    nav a{margin:0 15px;text-decoration:none;color:#0ff;font-weight:bold}
+    body{font-family: Arial, sans-serif;margin:0;padding:0;background:#14181d;color:#eee}
+    header{background:#0b0e11;padding:28px 20px;text-align:center;border-bottom:3px solid #e8a33d}
+    header h1{margin:0;font-size:2.1em;letter-spacing:.5px}
+    header p.tag{margin:8px 0 0;color:#e8a33d;font-size:1.05em}
+    header p.area{margin:6px 0 0;color:#9fb0bd;font-size:.95em}
+    .callbtn{display:inline-block;margin-top:16px;background:#e8a33d;color:#14181d;font-weight:bold;
+             padding:12px 26px;border-radius:8px;text-decoration:none;font-size:1.1em}
+    .callbtn:hover{background:#f5bc60}
+    nav{margin-top:16px}
+    nav a{margin:0 12px;text-decoration:none;color:#7fd4ff;font-weight:bold}
     nav a:hover{color:#fff}
-    section{padding:40px 20px;text-align:center}
-    .card{background:#1a1a1a;margin:20px auto;padding:20px;max-width:600px;border-radius:10px;box-shadow:0 0 10px #000}
-    .card a{color:#0ff}
-    footer{background:#000;padding:15px;text-align:center;font-size:.9em;border-top:2px solid #333}
+    section{padding:30px 20px;text-align:center}
+    .card{background:#1d232a;margin:16px auto;padding:20px;max-width:640px;border-radius:10px;
+          box-shadow:0 0 10px #000;text-align:left}
+    .card h2{margin-top:0;color:#e8a33d;text-align:center}
+    .card h3{margin:0 0 6px;color:#e8a33d;font-size:1em}
+    .svc{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin:0 auto}
+    .svc div{background:#1d232a;border-radius:10px;padding:14px;box-shadow:0 0 8px #000}
+    .svc b{color:#fff}
+    .ts{color:#8fa3b3;font-size:.8em;margin-bottom:4px}
+    footer{background:#0b0e11;padding:16px;text-align:center;font-size:.85em;color:#8fa3b3;border-top:2px solid #333}
   </style>
 </head>
 <body>
   <header>
-    <h1>Silent Stream</h1>
-    <p>Automated 24/7 Income Hub</p>
+    <h1>Riverbend Auto &amp; Diesel</h1>
+    <p class="tag">Diesel &amp; auto repair that treats you straight</p>
+    <p class="area">Serving Laughlin · Bullhead City · Cal-Nev-Ari</p>
+    <a class="callbtn" href="tel:+19285550147">📞 Call (928) 555-0147</a>
     <nav>
-      <a href="/tools">Tools</a>
-      <a href="/blog">Blog</a>
-      <a href="/resources">Resources</a>
+      <a href="/">Home</a>
+      <a href="/blog">Shop Updates</a>
       <a href="/feed">Live Feed</a>
     </nav>
   </header>
+
   <section>
-    <div class="card">
-      <h2>Welcome to the Stream</h2>
-      <p>This system runs silently in the background — providing free tools, resources, and insights while generating passive income through automation.</p>
-    </div>
-    <div class="card">
-      <h2>Featured Tool</h2>
-      <p><a href="/tools">Try our free Budget Tracker Tool →</a></p>
-      <p>(Optimized with affiliate links for monetization)</p>
-    </div>
-    <div class="card">
-      <h2>Recent Blog</h2>
-      <p><a href="/blog">Read the latest insights →</a></p>
-    </div>
-    <div class="card">
-      <h2>Live Feed</h2>
-      <p><a href="/feed">See the automated feed, updated every minute →</a></p>
+    <div class="svc">
+      <div><b>Diesel Diagnostics</b><br>Cummins · Power Stroke · Duramax</div>
+      <div><b>Engine &amp; Drivetrain</b><br>Repair and rebuilds</div>
+      <div><b>Brakes &amp; Suspension</b><br>Trucks and family cars</div>
+      <div><b>A/C Service</b><br>Built for desert heat</div>
+      <div><b>Electrical</b><br>Starting, charging, wiring</div>
+      <div><b>Fleet Service</b><br>Keep your work trucks rolling</div>
     </div>
   </section>
-  <footer>© 2025 Silent Stream | Optimized Automation Hub</footer>
+
+  <section>
+    <div class="card">
+      <h2>Fresh From the Shop</h2>
+      <p style="text-align:center;color:#9fb0bd">This page updates itself — new tips, specials, and shop news appear here automatically.</p>
+      <div id="updates"><p>Loading the latest updates…</p></div>
+    </div>
+    <div class="card" style="text-align:center">
+      <h2>Hours</h2>
+      <p>Mon–Fri: 7:00 AM – 6:00 PM<br>Saturday: 8:00 AM – 2:00 PM<br>Sunday: Closed</p>
+      <a class="callbtn" href="tel:+19285550147">📞 Book a Diagnostic</a>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Riverbend Auto &amp; Diesel — demonstration website with a sample business.<br>
+    Site by Mohave Desert Adventures LLC · This page refreshes itself with new content around the clock.
+  </footer>
+
+  <script>
+    function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+    function loadUpdates(){
+      fetch('/api/feed').then(function(r){return r.json();}).then(function(data){
+        var items = data.slice(-8).reverse();
+        var html = '';
+        items.forEach(function(e){
+          var src = e.source === 'shop-updates' ? 'Riverbend Auto & Diesel' : e.source;
+          html += '<div style="border-top:1px solid #333;padding:10px 0">'
+                + '<div class="ts">' + esc((e.ts||'').replace('T',' ').replace('Z',' UTC')) + ' · ' + esc(src) + '</div>'
+                + '<div>' + (e.snippet||'') + '</div></div>';
+        });
+        document.getElementById('updates').innerHTML = html || '<p>No updates yet — check back in a minute.</p>';
+      }).catch(function(){ /* keep last good content on screen */ });
+    }
+    loadUpdates();
+    setInterval(loadUpdates, 60000);
+  </script>
 </body>
 </html>

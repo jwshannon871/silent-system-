@@ -3,61 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Blog | Silent Stream</title>
+  <title>Shop Updates | Riverbend Auto &amp; Diesel</title>
   <style>
-    body{font-family: Arial, sans-serif;margin:0;padding:0;background:#111;color:#eee}
-    header{background:#000;padding:20px;text-align:center;border-bottom:2px solid #333}
-    header h1{margin:0;font-size:1.8em;letter-spacing:1px}
+    body{font-family: Arial, sans-serif;margin:0;padding:0;background:#14181d;color:#eee}
+    header{background:#0b0e11;padding:22px;text-align:center;border-bottom:3px solid #e8a33d}
+    header h1{margin:0;font-size:1.7em}
     nav{margin-top:10px}
-    nav a{margin:0 15px;text-decoration:none;color:#0ff;font-weight:bold}
+    nav a{margin:0 12px;text-decoration:none;color:#7fd4ff;font-weight:bold}
     nav a:hover{color:#fff}
-    section{padding:30px 20px;max-width:680px;margin:0 auto}
-    .card{background:#1a1a1a;margin:16px auto;padding:18px 20px;border-radius:10px;box-shadow:0 0 10px #000;text-align:left;word-wrap:break-word}
-    .ts{color:#999;font-size:.8em;margin-bottom:6px}
-    #status{text-align:center;color:#999}
-    footer{background:#000;padding:15px;text-align:center;font-size:.9em;border-top:2px solid #333}
+    section{padding:30px 20px}
+    .card{background:#1d232a;margin:14px auto;padding:18px 20px;max-width:640px;border-radius:10px;box-shadow:0 0 10px #000}
+    .ts{color:#8fa3b3;font-size:.8em;margin-bottom:4px}
+    footer{background:#0b0e11;padding:15px;text-align:center;font-size:.85em;color:#8fa3b3;border-top:2px solid #333}
   </style>
 </head>
 <body>
   <header>
-    <h1>Latest Insights</h1>
+    <h1>Shop Updates</h1>
     <nav>
       <a href="/">Home</a>
-      <a href="/tools">Tools</a>
-      <a href="/resources">Resources</a>
+      <a href="/blog">Shop Updates</a>
       <a href="/feed">Live Feed</a>
     </nav>
   </header>
   <section>
-    <p id="status">Loading the latest posts…</p>
-    <div id="posts"></div>
+    <p style="text-align:center;color:#9fb0bd">Tips, specials, and news from Riverbend Auto &amp; Diesel — refreshed automatically, around the clock.</p>
+    <div id="updates"><p style="text-align:center">Loading the latest updates…</p></div>
   </section>
-  <footer>© 2025 Silent Stream | Optimized Automation Hub</footer>
+  <footer>© 2026 Riverbend Auto &amp; Diesel — demonstration website with a sample business.</footer>
+
   <script>
-    function load(){
-      fetch("/api/feed").then(function(r){ return r.json(); }).then(function(data){
-        var box = document.getElementById("posts");
-        var status = document.getElementById("status");
-        box.innerHTML = "";
-        if (!data || !data.length) { status.textContent = "No posts yet — the feed is still warming up."; return; }
-        status.textContent = "Auto-updated by the Silent System harvester. Refreshes every minute.";
-        data.slice().reverse().forEach(function(e){
-          var d = document.createElement("div");
-          d.className = "card";
-          var t = document.createElement("div");
-          t.className = "ts";
-          t.textContent = (e.ts || "") + (e.source ? " · " + e.source : "");
-          var b = document.createElement("div");
-          b.textContent = e.snippet || "";
-          d.appendChild(t); d.appendChild(b);
-          box.appendChild(d);
+    function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+    function loadUpdates(){
+      fetch('/api/feed').then(function(r){return r.json();}).then(function(data){
+        var items = data.slice().reverse();
+        var html = '';
+        items.forEach(function(e){
+          var src = e.source === 'shop-updates' ? 'Riverbend Auto & Diesel' : e.source;
+          html += '<div class="card"><div class="ts">' + esc((e.ts||'').replace('T',' ').replace('Z',' UTC')) + ' · ' + esc(src) + '</div>'
+                + '<div>' + (e.snippet||'') + '</div></div>';
         });
-      }).catch(function(){
-        document.getElementById("status").textContent = "Could not load the feed right now — try again in a moment.";
-      });
+        document.getElementById('updates').innerHTML = html || '<p style="text-align:center">No updates yet — check back in a minute.</p>';
+      }).catch(function(){});
     }
-    load();
-    setInterval(load, 60000);
+    loadUpdates();
+    setInterval(loadUpdates, 60000);
   </script>
 </body>
 </html>

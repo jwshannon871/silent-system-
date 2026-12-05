@@ -26,6 +26,46 @@ ENDPOINTS = [
     "https://api.chucknorris.io/jokes/random"
 ]
 
+# -------------------------------
+# Business demo config
+# -------------------------------
+# One place to rebrand the whole site for a client: set these as
+# environment variables on the host, or edit the defaults below.
+BIZ_NAME    = os.environ.get("BIZ_NAME", "Riverbend Auto & Diesel")
+BIZ_TAGLINE = os.environ.get("BIZ_TAGLINE", "Diesel & auto repair that treats you straight")
+BIZ_PHONE   = os.environ.get("BIZ_PHONE", "(928) 555-0147")
+BIZ_AREA    = os.environ.get("BIZ_AREA", "Laughlin · Bullhead City · Cal-Nev-Ari")
+
+# Rotating shop updates generated locally (no network needed), so the
+# feed always has fresh, business-relevant content — even offline.
+SHOP_UPDATES = [
+    ("Tip", "Desert heat kills batteries early. If yours is over 3 years old, swing by for a free load test before it strands you."),
+    ("Special", "This month: $20 off a full diesel diagnostic. Mention this page when you book."),
+    ("Tip", "Fuel filters are cheap insurance on a diesel. Clogged filter = low power and hard starts. Every 15k miles is a good rhythm out here."),
+    ("Shop news", "Now offering fleet service for local businesses — one call, we keep your trucks rolling."),
+    ("Tip", "A/C blowing warm at idle but cold on the highway? Classic fan-clutch or condenser-airflow symptom. Don't just add refrigerant."),
+    ("Reminder", "Check your coolant level on a cold engine. Low coolant in desert heat turns a small leak into a big repair fast."),
+    ("Tip", "DEF has a shelf life, and desert heat shortens it. Buy from high-turnover stores and don't top off with old jugs from the shed."),
+    ("Shop news", "Same-week appointments open for diagnostics. Call in the morning for the fastest slot."),
+    ("Tip", "Belts and hoses fail from the inside out in this heat. If they're over 5 years old, they're on borrowed time."),
+    ("Special", "Free battery and charging-system test with any service this month."),
+    ("Tip", "Hard start on a cold morning with white smoke? Could be glow plugs — or one weak battery dragging the pair down."),
+    ("Reminder", "Tire pressure climbs with desert heat. Check it cold, in the morning, not after a highway run."),
+    ("Shop news", "We work on Cummins, Power Stroke, and Duramax — plus gas trucks and family cars."),
+    ("Tip", "Transmission fluid that smells burnt is telling you something. Catching it early is the difference between a service and a rebuild."),
+]
+_shop_idx = 0
+
+def shop_update_record():
+    global _shop_idx
+    kind, text = SHOP_UPDATES[_shop_idx % len(SHOP_UPDATES)]
+    _shop_idx += 1
+    return {
+        "ts": utcnow().isoformat().replace("+00:00", "Z"),
+        "source": "shop-updates",
+        "data": {"kind": kind, "update": text}
+    }
+
 def utcnow():
     return datetime.datetime.now(datetime.timezone.utc)
 
@@ -34,19 +74,27 @@ def utcnow():
 # -------------------------------
 import requests
 
-def harvest_once():
-    url = random.choice(ENDPOINTS)
-    try:
-        r = requests.get(url, timeout=12)
-        payload = r.json() if r.ok else {"status": r.status_code, "text": r.text[:500]}
-    except Exception as e:
-        payload = {"error": str(e)}
+_tick = 0
 
-    record = {
-        "ts": utcnow().isoformat().replace("+00:00", "Z"),
-        "source": url,
-        "data": payload
-    }
+def harvest_once():
+    global _tick
+    _tick += 1
+    # Every other harvest is a shop update, so business content stays
+    # front and center in the feed; the rest is light filler content.
+    if _tick % 2 == 0:
+        record = shop_update_record()
+    else:
+        url = random.choice(ENDPOINTS)
+        try:
+            r = requests.get(url, timeout=12)
+            payload = r.json() if r.ok else {"status": r.status_code, "text": r.text[:500]}
+        except Exception as e:
+            payload = {"error": str(e)}
+        record = {
+            "ts": utcnow().isoformat().replace("+00:00", "Z"),
+            "source": url,
+            "data": payload
+        }
     with HARVEST_LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
@@ -58,7 +106,12 @@ def harvester_loop():
 # -------------------------------
 # Optimize (Module 2)
 # -------------------------------
-def summarize(item: dict) -> str:
+def summarize(item) -> str:
+    # Shop updates render as clean text, not raw JSON
+    if isinstance(item, dict) and "update" in item:
+        kind = html.escape(str(item.get("kind", "Update")))
+        text = html.escape(str(item.get("update", "")))
+        return f"<strong>{kind}:</strong> {text}"
     # make a short, safe, human-visible snippet
     txt = json.dumps(item, ensure_ascii=False)
     txt = html.escape(txt)
@@ -113,7 +166,7 @@ def load_feed():
 # -------------------------------
 # Web (Module 3)
 # -------------------------------
-APP_TITLE = "Automated Feed Hub"
+APP_TITLE = BIZ_NAME + " · Live Updates"
 ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "")  # e.g. ca-pub-XXXXXXXXXXXXXXXX
 AD_UNIT_BLOCK = """
 <!-- Example Ad Unit (replace with your AdSense unit) -->
@@ -164,7 +217,8 @@ def render_feed_page():
     items_html = []
     for entry in reversed(data):  # newest on top
         ts = html.escape(entry.get("ts") or "")
-        src = html.escape(entry.get("source") or "")
+        src = entry.get("source") or ""
+        src = BIZ_NAME if src == "shop-updates" else html.escape(src)
         snip = entry.get("snippet") or ""
         items_html.append(
             f"<div class='card'><div class='ts'>{ts} · {src}</div><div>{snip}</div></div>"
@@ -239,6 +293,16 @@ def start_background():
         if _started:
             return
         _started = True
+    # Seed the feed with shop updates so the page has real business
+    # content the moment it boots (hosts sleep and restart often).
+    try:
+        with HARVEST_LOG.open("a", encoding="utf-8") as f:
+            for _ in range(5):
+                f.write(json.dumps(shop_update_record(), ensure_ascii=False) + "\n")
+        with OPTIMIZED_FEED.open("w", encoding="utf-8") as f:
+            json.dump(build_feed(), f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
     threading.Thread(target=harvester_loop, daemon=True).start()
     threading.Thread(target=optimize_loop, daemon=True).start()
 
